@@ -14,6 +14,9 @@ dotnet = ['latest', '10', '9', '8', '6']
 go = 'latest'
 node = ['latest', 'lts']
 'npm:@tobilu/qmd' = 'latest'
+# .NET debugger for nvim-dap. Mason's package still points at the Intel build that
+# 3.2.0 no longer ships, so take the native arm64 release from GitHub instead.
+'github:Samsung/netcoredbg' = 'latest'
 python = 'latest'
 rust = 'latest'
 zig = 'latest'
