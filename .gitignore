@@ -56,9 +56,4 @@ tags
 # Persistent undo
 [._]*.un~
 
-# Ignore tmux plugins
-.config/tmux/plugins/**
-
-# Machine-local identity, never committed (see README)
-.config/git/local
 # End of https://www.toptal.com/developers/gitignore/api/macos,vim

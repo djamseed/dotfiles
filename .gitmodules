@@ -1,5 +1,0 @@
-[submodule ".config/nvim"]
-    branch = main
-    path = .config/nvim
-    update = rebase
-	url = https://github.com/djamseed/nvim.git

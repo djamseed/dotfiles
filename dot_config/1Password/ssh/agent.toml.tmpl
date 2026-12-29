@@ -1,0 +1,10 @@
+{{- if eq .profile "work" -}}
+# Add my Git authentication key from my Work vault
+[[ssh-keys]]
+item = "GitHub Authentication Key (Work)"
+vault = "Work"
+{{- else -}}
+# Use the authentication key from my Personal vault
+[[ssh-keys]]
+vault = "Personal"
+{{- end }}
