@@ -5,11 +5,11 @@
 	amend = commit --amend --reuse-message=HEAD
 	branches = branch -a
 	c = clone --recursive
-	ca = !git add -A && git commit -av # commit all changes
+	ca = !git add -A && git commit -v # commit all changes
 	contributors = shortlog --summary --numbered
 	ec = "!f() { git commit --allow-empty -m \"$1\"; }; f" # create an empty commit
 	credit = "!f() { git commit --amend --author \"$1 <$2>\" -C HEAD; }; f" # credit an author on the latest commit
-	dm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d" # remove merged branches
+	dm = "!git branch --merged | grep -vE '^\\*|^[[:space:]]*(main|master)$' | xargs -n 1 git branch -d" # remove merged branches, except the current one and main/master
     fm = "!f() { git log --pretty=format:'%C(#78a9ff)%h  %C(#3ddbd9)%ad  %Creset%s%C(#42be65)  [%cn]%C(#ee79d1)%d' --decorate --date=short --grep=$1; }; f"
     go = "!f() { git checkout -b \"$1\" 2> /dev/null || git checkout \"$1\"; }; f" # switch to branch, creating it if necessary
     graph = "!git log --graph --abbrev-commit --decorate --format=format:'%C(#78a9ff)%h%C(reset) - %C(#3ddbd9)%aD%C(reset) %C(bold #42be65)(%ar)%C(reset)%C(#ee79d1)%d%C(reset)%n          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)' --all"
@@ -150,7 +150,6 @@
 [url "git@github.com:"]
 	insteadOf = "gh:"
 	pushInsteadOf = "github:"
-	pushInsteadOf = "git://github.com/"
 
 [url "https://github.com/"]
 	insteadOf = "github:"
@@ -158,7 +157,6 @@
 [url "git@gist.github.com:"]
 	insteadOf = "gst:"
 	pushInsteadOf = "gist:"
-	pushInsteadOf = "git://gist.github.com/"
 
 [url "https://gist.github.com/"]
 	insteadOf = "gist:"
