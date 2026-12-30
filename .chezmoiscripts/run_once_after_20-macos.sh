@@ -398,6 +398,5 @@ Manual reminders (things Apple moved to System Settings panes or that don't have
   • General → Default web browser
   • Screen Saver source & style
   • Spotlight → Search results categories
-  • Control Center → VPN in the menu bar
 
 EOF
