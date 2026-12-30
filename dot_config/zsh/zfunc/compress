@@ -1,0 +1,16 @@
+#
+# Create an archive; the format follows the archive name, e.g.
+#   compress backup.tar.zst dir    compress photos.zip *.jpg    compress src.7z src
+# Supports .tar, .tar.gz/.tgz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4, .zip and .7z.
+# Skips .DS_Store.
+#
+
+if [[ $# -lt 2 ]]; then
+    echo "usage: compress <archive> <file|directory>..."
+    return 1
+fi
+
+local archive=$1
+shift
+tar --exclude=.DS_Store -acf "$archive" "$@" || return 1
+echo "$archive ($(( $(stat -f%z "$archive") / 1000 )) kB) created."
