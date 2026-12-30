@@ -47,3 +47,6 @@ export _ZO_DATA_DIR=$XDG_DATA_HOME/zoxide
 
 # Go environment variables
 export GOBIN=$GOPATH/bin
+
+# Skip the .NET first-run welcome banner
+export DOTNET_NOLOGO=1
