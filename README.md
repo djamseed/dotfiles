@@ -27,11 +27,9 @@ Xcode CLT, Homebrew and the Brewfiles, writes the dotfiles, and applies the macO
 ```sh
 brew install chezmoi
 chezmoi init djamseed                     # answer the prompts
-mv ~/.dotfiles/.config/tmux/plugins /tmp/tmux-plugins 2>/dev/null
 fd -H -t l -d 1 . ~ ~/.config -x sh -c 'case "$(readlink "$1")" in "$HOME"/.dotfiles/*) rm "$1";; esac' _ {}
 chezmoi diff                              # review
 chezmoi apply
-mv /tmp/tmux-plugins ~/.config/tmux/plugins 2>/dev/null
 rm -rf ~/.dotfiles
 ```
 
