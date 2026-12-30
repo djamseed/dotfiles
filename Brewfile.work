@@ -1,7 +1,6 @@
 brew 'aspell'
 brew 'awscli'
 brew 'awscli-local'
-brew 'imagemagick'
 brew 'lazydocker'
 brew 'okta-aws-cli'
 
