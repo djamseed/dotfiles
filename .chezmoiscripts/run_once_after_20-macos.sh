@@ -72,7 +72,6 @@ defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 defaults write com.apple.finder ShowItemInfo -bool true
 defaults write com.apple.NetworkBrowser BrowseAllInterfaces -bool true
-defaults write com.apple.finder QLEnableTextSelection -bool true
 
 ###############################################################################
 # Dock, Mission Control                                                       #
@@ -101,39 +100,6 @@ find "${HOME}/Library/Application Support/Dock" -maxdepth 1 -name "*-*.db" -dele
 defaults write com.apple.dock persistent-apps -array
 
 ###############################################################################
-# Spotlight                                                                   #
-###############################################################################
-# Custom categories (note: Apple occasionally changes names; harmless if ignored)
-defaults write com.apple.spotlight orderedItems -array \
-    '{"enabled" = 1;"name" = "APPLICATIONS";}' \
-    '{"enabled" = 1;"name" = "SYSTEM_PREFS";}' \
-    '{"enabled" = 1;"name" = "DIRECTORIES";}' \
-    '{"enabled" = 1;"name" = "PDF";}' \
-    '{"enabled" = 1;"name" = "FONTS";}' \
-    '{"enabled" = 0;"name" = "DOCUMENTS";}' \
-    '{"enabled" = 0;"name" = "MESSAGES";}' \
-    '{"enabled" = 0;"name" = "CONTACT";}' \
-    '{"enabled" = 0;"name" = "EVENT_TODO";}' \
-    '{"enabled" = 0;"name" = "IMAGES";}' \
-    '{"enabled" = 0;"name" = "BOOKMARKS";}' \
-    '{"enabled" = 0;"name" = "MUSIC";}' \
-    '{"enabled" = 0;"name" = "MOVIES";}' \
-    '{"enabled" = 0;"name" = "PRESENTATIONS";}' \
-    '{"enabled" = 0;"name" = "SPREADSHEETS";}' \
-    '{"enabled" = 0;"name" = "SOURCE";}' \
-    '{"enabled" = 0;"name" = "MENU_DEFINITION";}' \
-    '{"enabled" = 0;"name" = "MENU_OTHER";}' \
-    '{"enabled" = 0;"name" = "MENU_CONVERSION";}' \
-    '{"enabled" = 0;"name" = "MENU_EXPRESSION";}' \
-    '{"enabled" = 0;"name" = "MENU_WEBSEARCH";}' \
-    '{"enabled" = 0;"name" = "MENU_SPOTLIGHT_SUGGESTIONS";}'
-
-# Optionally rebuild index (can take time)
-killall mds >/dev/null 2>&1 || true
-sudo mdutil -i on / >/dev/null 2>&1 || true
-sudo mdutil -E / >/dev/null 2>&1 || true
-
-###############################################################################
 # Language & Region                                                           #
 ###############################################################################
 defaults write NSGlobalDomain AppleLanguages -array "en-US"
@@ -144,8 +110,8 @@ defaults write NSGlobalDomain AppleMetricUnits -bool true
 ###############################################################################
 # Users & Groups / Login                                                      #
 ###############################################################################
-# Fast user switching icon
-defaults write com.apple.systemuiserver menuExtras -array-add "/System/Library/CoreServices/Menu Extras/User.menu"
+# Fast user switching in the menu bar (Control Center: 2 = show in menu bar), shown as an icon
+defaults -currentHost write com.apple.controlcenter UserSwitcher -int 2
 defaults write NSGlobalDomain userMenuExtraStyle -int 2
 # Guest login & password hints off
 sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -int 0
@@ -156,25 +122,23 @@ sudo defaults write /Library/Preferences/com.apple.loginwindow RetriesUntilHint 
 ###############################################################################
 # Disable quarantine prompts (you can re-enable if desired)
 defaults write com.apple.LaunchServices LSQuarantine -bool false
-# Require password immediately after sleep/screensaver
-defaults write com.apple.screensaver askForPassword -int 1
-defaults write com.apple.screensaver askForPasswordDelay -int 60
+# Require password immediately after sleep/screensaver (asks for your login password)
+sysadminctl -screenLock immediate -password - || true
 # Firewall + stealth
-sudo defaults write /Library/Preferences/com.apple.alf globalstate -int 1
-sudo defaults write /Library/Preferences/com.apple.alf stealthenabled -int 1
-# Disable IR remote & captive portal assistant
-sudo defaults write /Library/Preferences/com.apple.driver.AppleIRController DeviceEnabled -int 0
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on
+# Disable captive portal assistant
 sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.captive.control Active -int 0
 
 ###############################################################################
 # Software Update                                                             #
 ###############################################################################
-defaults write com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
-defaults write com.apple.SoftwareUpdate ScheduleFrequency -int 1
-defaults write com.apple.SoftwareUpdate AutomaticDownload -bool true
-defaults write com.apple.SoftwareUpdate CriticalUpdateInstall -bool true
-defaults write com.apple.commerce AutoUpdate -bool true
-defaults write com.apple.commerce AutoUpdateRestartRequired -bool true
+# System-wide settings: softwareupdated and the App Store read /Library/Preferences
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool true
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool true
+sudo defaults write /Library/Preferences/com.apple.commerce AutoUpdate -bool true
 
 ###############################################################################
 # Keyboard & Input                                                            #
@@ -214,15 +178,8 @@ defaults write com.apple.dock showAppExposeGestureEnabled -bool true
 ###############################################################################
 # Sound / Boot                                                                #
 ###############################################################################
-# Disable boot chime (may be ignored on some M-series configs)
-sudo nvram SystemAudioVolume=" " || true
-
-###############################################################################
-# Network                                                                     #
-###############################################################################
-# Show VPN in menu bar + show time connected
-defaults write com.apple.systemuiserver menuExtras -array-add "/System/Library/CoreServices/Menu Extras/VPN.menu"
-defaults write com.apple.networkConnect VPNShowTime -int 1
+# Disable boot chime
+sudo nvram StartupMute=%01 || true
 
 ###############################################################################
 # Dictation                                                                   #
@@ -232,8 +189,9 @@ defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 0
 ###############################################################################
 # Date & Time / Clock                                                         #
 ###############################################################################
-# 12-hour, no day-of-week
-defaults write com.apple.menuextra.clock DateFormat -string 'h:mm'
+# No AM/PM, no day of the week (12/24-hour follows the region)
+defaults write com.apple.menuextra.clock ShowAMPM -bool false
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
 
 ###############################################################################
 # Energy Saver / Power                                                        #
@@ -242,19 +200,9 @@ sudo pmset -a autorestart 1
 sudo pmset -a displaysleep 15
 sudo pmset -a hibernatemode 0
 sudo pmset -a lidwake 1
-sudo pmset -a standbydelay 7200
+sudo pmset -a womp 0
 sudo pmset -b sleep 5
 sudo pmset -c sleep 0
-sudo systemsetup -setcomputersleep Off >/dev/null 2>&1 || true
-sudo systemsetup -setrestartfreeze on >/dev/null 2>&1 || true
-sudo systemsetup -setwakeonnetworkaccess off >/dev/null 2>&1 || true
-
-# Sleep image hacks (LEGACY on APFS / Apple Silicon) — guard to avoid failures
-if [ -f /private/var/vm/sleepimage ]; then
-    sudo rm /private/var/vm/sleepimage || true
-    sudo touch /private/var/vm/sleepimage || true
-    sudo chflags uchg /private/var/vm/sleepimage || true
-fi
 
 ###############################################################################
 # Sharing                                                                     #
@@ -265,9 +213,6 @@ sudo scutil --set HostName "ATHENA"
 sudo scutil --set LocalHostName "ATHENA"
 # NetBIOS name (value from your original; adjust if desired)
 sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "0x6D746873"
-# Remote Apple events / remote login off
-sudo systemsetup -setremoteappleevents off >/dev/null 2>&1 || true
-sudo systemsetup -setremotelogin off >/dev/null 2>&1 || true
 
 ###############################################################################
 # Time Machine                                                                #
@@ -277,16 +222,12 @@ defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 ###############################################################################
 # Display / Screenshots                                                       #
 ###############################################################################
-# Subpixel smoothing (may be ignored on modern displays)
-defaults write NSGlobalDomain AppleFontSmoothing -int 1
 # Screenshots
 defaults write com.apple.screencapture disable-shadow -bool true
 defaults write com.apple.screencapture location -string "${HOME}/Desktop"
 # Choose jpg (smaller) or png (lossless). Last one wins:
 defaults write com.apple.screencapture type -string "jpg"
 defaults write com.apple.screencapture name -string "Screenshot"
-# Enable HiDPI modes (often on by default on Apple Silicon)
-sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled -int 1
 
 ###############################################################################
 # Misc Hidden Settings                                                        #
@@ -294,9 +235,8 @@ sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutio
 # Rebuild Launch Services
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user
 
-# Terminate inactive apps, don’t save to iCloud, expand panels, show control chars, faster resize, expand print panel
+# Terminate inactive apps, expand panels, show control chars, faster resize, expand print panel
 defaults write NSGlobalDomain NSDisableAutomaticTermination -bool true
-defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
 defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
 defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
 defaults write NSGlobalDomain NSTextShowsControlCharacters -bool true
@@ -304,18 +244,12 @@ defaults write NSGlobalDomain NSUseAnimatedFocusRing -bool false
 defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
 defaults write NSGlobalDomain PMPrintingExpandedStateForPrint -bool true
 defaults write NSGlobalDomain PMPrintingExpandedStateForPrint2 -bool true
-# Bluetooth audio bitpool (LEGACY, codec-specific)
-defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int 40
 # Crash reporter off
 defaults write com.apple.CrashReporter DialogType -string "none"
-# Help viewer non-floating
-defaults write com.apple.helpviewer DevMode -bool true
 # Quit Printer app on completion
 defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true
 # Don’t keep windows when quitting System Settings
 defaults write com.apple.systempreferences NSQuitAlwaysKeepsWindows -bool false
-# Reduce transparency
-defaults write com.apple.universalaccess reduceTransparency -bool true
 # Show host info on login screen
 sudo defaults write /Library/Preferences/com.apple.loginwindow AdminHostInfo HostName
 # Disable Bonjour multicast advertisements
@@ -332,78 +266,82 @@ defaults write com.apple.ActivityMonitor SortColumn -string "CPUUsage"
 defaults write com.apple.ActivityMonitor SortDirection -int 0
 
 ###############################################################################
-# Contacts                                                                    #
+# Sandboxed apps (need Full Disk Access)                                      #
 ###############################################################################
-defaults write com.apple.AddressBook ABNameSortingFormat 'sortingFirstName sortingLastName'
+# Contacts, Mail, QuickTime, Safari and TextEdit keep their settings in protected
+# containers, and so does Accessibility. Writing to them fails without Full Disk
+# Access, so these run only when the terminal has it. Grant it in System Settings >
+# Privacy & Security > Full Disk Access, then re-run this script:
+#   bash "$(chezmoi source-path)/.chezmoiscripts/run_once_after_20-macos.sh"
+if head -c1 "/Library/Application Support/com.apple.TCC/TCC.db" &>/dev/null; then
+    # Reduce transparency
+    defaults write com.apple.universalaccess reduceTransparency -bool true
 
-###############################################################################
-# Mail                                                                        #
-###############################################################################
-defaults write com.apple.mail AddressesIncludeNameOnPasteboard -bool false
-defaults write com.apple.mail DisableReplyAnimations -bool true
-defaults write com.apple.mail DisableSendAnimations -bool true
-defaults write com.apple.mail NSUserKeyEquivalents -dict-add "Send" "@\U21a9"
-defaults write com.apple.mail ConversationViewSortDescending -bool true
-defaults write com.apple.mail DraftsViewerAttributes -dict-add "DisplayInThreadedMode" -string "yes"
-defaults write com.apple.mail DraftsViewerAttributes -dict-add "SortedDescending" -string "yes"
-defaults write com.apple.mail DraftsViewerAttributes -dict-add "SortOrder" -string "received-date"
-defaults write com.apple.mail DisableInlineAttachmentViewing -bool true
-defaults write com.apple.mail DisableURLLoading -bool true
+    ###############################################################################
+    # Contacts                                                                    #
+    ###############################################################################
+    defaults write com.apple.AddressBook ABNameSortingFormat 'sortingFirstName sortingLastName'
 
-###############################################################################
-# Messages                                                                    #
-###############################################################################
-defaults write com.apple.messageshelper.MessageController SOInputLineSettings -dict-add "automaticQuoteSubstitutionEnabled" -int 0
-defaults write com.apple.messageshelper.MessageController SOInputLineSettings -dict-add "continuousSpellCheckingEnabled" -int 0
+    ###############################################################################
+    # Mail                                                                        #
+    ###############################################################################
+    defaults write com.apple.mail AddressesIncludeNameOnPasteboard -bool false
+    defaults write com.apple.mail DisableReplyAnimations -bool true
+    defaults write com.apple.mail DisableSendAnimations -bool true
+    defaults write com.apple.mail NSUserKeyEquivalents -dict-add "Send" "@\U21a9"
+    defaults write com.apple.mail ConversationViewSortDescending -bool true
+    defaults write com.apple.mail DraftsViewerAttributes -dict-add "DisplayInThreadedMode" -string "yes"
+    defaults write com.apple.mail DraftsViewerAttributes -dict-add "SortedDescending" -string "yes"
+    defaults write com.apple.mail DraftsViewerAttributes -dict-add "SortOrder" -string "received-date"
+    defaults write com.apple.mail DisableInlineAttachmentViewing -bool true
+    defaults write com.apple.mail DisableURLLoading -bool true
+
+    ###############################################################################
+    # QuickTime                                                                   #
+    ###############################################################################
+    defaults write com.apple.QuickTimePlayerX MGPlayMovieOnOpen -bool true
+
+    ###############################################################################
+    # Safari & WebKit                                                             #
+    ###############################################################################
+    defaults write com.apple.Safari HomePage -string "about:blank"
+    defaults write com.apple.Safari AutoOpenSafeDownloads -bool false
+    defaults write com.apple.Safari WarnAboutFraudulentWebsites -bool true
+    defaults write com.apple.Safari UniversalSearchEnabled -bool false
+    defaults write com.apple.Safari SuppressSearchSuggestions -bool true
+    defaults write com.apple.Safari CanPromptForPushNotifications -bool false
+    defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
+    defaults write com.apple.Safari IncludeDevelopMenu -bool true
+    defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+    defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled -bool true
+    defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
+    defaults write com.apple.Safari InstallExtensionUpdatesAutomatically -bool true
+    defaults write com.apple.Safari WebKitJavaScriptCanOpenWindowsAutomatically -bool false
+    defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically -bool false
+    # UI
+    defaults write com.apple.Safari ShowFavoritesBar -bool false
+    defaults write com.apple.Safari ShowStatusBar -bool true
+    # Extra privacy
+    defaults write com.apple.Safari WebAutomaticSpellingCorrectionEnabled -bool false
+    defaults write com.apple.Safari AutoFillFromAddressBook -bool false
+    defaults write com.apple.Safari AutoFillPasswords -bool false
+    defaults write com.apple.Safari AutoFillCreditCardData -bool false
+    defaults write com.apple.Safari AutoFillMiscellaneousForms -bool false
+
+    ###############################################################################
+    # TextEdit                                                                    #
+    ###############################################################################
+    defaults write com.apple.TextEdit RichText -bool false
+    defaults write com.apple.TextEdit PlainTextEncoding -int 4
+    defaults write com.apple.TextEdit PlainTextEncodingForWrite -int 4
+else
+    echo "Skipping Contacts, Mail, QuickTime, Safari, TextEdit and Accessibility settings: no Full Disk Access."
+fi
 
 ###############################################################################
 # Photos                                                                      #
 ###############################################################################
 defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
-
-###############################################################################
-# QuickTime                                                                   #
-###############################################################################
-defaults write com.apple.QuickTimePlayerX MGPlayMovieOnOpen -bool true
-
-###############################################################################
-# Safari & WebKit                                                             #
-###############################################################################
-defaults write com.apple.Safari HomePage -string "about:blank"
-defaults write com.apple.Safari AutoOpenSafeDownloads -bool false
-defaults write com.apple.Safari WarnAboutFraudulentWebsites -bool true
-defaults write com.apple.Safari SendDoNotTrackHTTPHeader -bool true
-defaults write com.apple.Safari UniversalSearchEnabled -bool false
-defaults write com.apple.Safari SuppressSearchSuggestions -bool true
-defaults write com.apple.Safari CanPromptForPushNotifications -bool false
-defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
-defaults write com.apple.Safari IncludeDevelopMenu -bool true
-defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
-defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled -bool true
-defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
-defaults write com.apple.Safari InstallExtensionUpdatesAutomatically -bool true
-# Java/script window policies (LEGACY on modern Safari; safe to set)
-defaults write com.apple.Safari WebKitJavaEnabled -bool false
-defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabled -bool false
-defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabledForLocalFiles -bool false
-defaults write com.apple.Safari WebKitJavaScriptCanOpenWindowsAutomatically -bool false
-defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically -bool false
-# UI
-defaults write com.apple.Safari ShowFavoritesBar -bool false
-defaults write com.apple.Safari ShowStatusBar -bool true
-# Extra privacy
-defaults write com.apple.Safari WebAutomaticSpellingCorrectionEnabled -bool false
-defaults write com.apple.Safari AutoFillFromAddressBook -bool false
-defaults write com.apple.Safari AutoFillPasswords -bool false
-defaults write com.apple.Safari AutoFillCreditCardData -bool false
-defaults write com.apple.Safari AutoFillMiscellaneousForms -bool false
-
-###############################################################################
-# TextEdit                                                                    #
-###############################################################################
-defaults write com.apple.TextEdit RichText -bool false
-defaults write com.apple.TextEdit PlainTextEncoding -int 4
-defaults write com.apple.TextEdit PlainTextEncodingForWrite -int 4
 
 ###############################################################################
 # Transmission                                                                #
@@ -442,18 +380,14 @@ defaults write org.m0k.transmission WarningLegal -bool false
 # Apply / Restart affected apps                                               #
 ###############################################################################
 for app in "Activity Monitor" \
-    "Address Book" \
-    "Calendar" \
     "cfprefsd" \
     "Contacts" \
+    "ControlCenter" \
     "Dock" \
     "Finder" \
     "Mail" \
-    "Messages" \
-    "Photos" \
     "Safari" \
     "SystemUIServer" \
-    "Terminal" \
     "Transmission"; do
     killall "${app}" &>/dev/null || true
 done
@@ -466,5 +400,7 @@ Manual reminders (things Apple moved to System Settings panes or that don't have
   • Finder → Sidebar selections (Applications, Downloads, Pictures, Home, iCloud Drive, etc.)
   • General → Default web browser
   • Screen Saver source & style
+  • Spotlight → Search results categories
+  • Control Center → VPN in the menu bar
 
 EOF
