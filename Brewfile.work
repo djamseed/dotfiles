@@ -1,4 +1,3 @@
-brew 'aspell'
 brew 'awscli'
 brew 'awscli-local'
 brew 'lazydocker'

@@ -182,16 +182,11 @@ alt-shift-l = ['join-with right', 'mode main']
 [[on-window-detected]]
 if.app-id = 'com.vivaldi.Vivaldi'
 run = 'move-node-to-workspace 1'
-{{- if eq .profile "work" }}
 
 [[on-window-detected]]
 if.app-id = 'com.google.Chrome'
 run = 'move-node-to-workspace 1'
-{{- else }}
-
-[[on-window-detected]]
-if.app-id = 'company.thebrowser.Browser'
-run = 'move-node-to-workspace 1'
+{{- if eq .profile "personal" }}
 
 [[on-window-detected]]
 if.app-id = 'com.apple.Safari'

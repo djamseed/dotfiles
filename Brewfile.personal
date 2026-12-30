@@ -4,7 +4,6 @@ brew 'lnav'
 brew 'yt-dlp'
 
 cask 'claude'
-cask 'google-chrome'
 cask 'iina'
 cask 'transmission'
 
