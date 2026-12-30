@@ -47,6 +47,7 @@
 	precomposeunicode = true # avoid unicode filename issues on macOS
 	trustctime = false # make `git rebase` safer on macOS
 	untrackedCache = true # speed up commands involving untracked files
+	fsmonitor = true # built-in file watcher: faster status in large repos
 	whitespace = space-before-tab,-indent-with-non-tab,trailing-space
 
 [interactive]
