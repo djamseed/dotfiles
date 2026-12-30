@@ -110,9 +110,6 @@ defaults write NSGlobalDomain AppleMetricUnits -bool true
 ###############################################################################
 # Users & Groups / Login                                                      #
 ###############################################################################
-# Fast user switching in the menu bar (Control Center: 2 = show in menu bar), shown as an icon
-defaults -currentHost write com.apple.controlcenter UserSwitcher -int 2
-defaults write NSGlobalDomain userMenuExtraStyle -int 2
 # Guest login & password hints off
 sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -int 0
 sudo defaults write /Library/Preferences/com.apple.loginwindow RetriesUntilHint -int 0
@@ -189,8 +186,8 @@ defaults write com.apple.HIToolbox AppleDictationAutoEnable -int 0
 ###############################################################################
 # Date & Time / Clock                                                         #
 ###############################################################################
-# No AM/PM, no day of the week (12/24-hour follows the region)
-defaults write com.apple.menuextra.clock ShowAMPM -bool false
+# 24-hour clock, no day of the week
+defaults write NSGlobalDomain AppleICUForce24HourTime -bool true
 defaults write com.apple.menuextra.clock ShowDayOfWeek -bool false
 
 ###############################################################################
