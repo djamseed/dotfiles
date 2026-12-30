@@ -27,6 +27,6 @@ export FZF_DEFAULT_OPTS='
         export FZF_ALT_C_OPTS='--preview "eza -T | head -n 100"'
     fi
 
-    # Enable fzf keybindings
-    (($+commands[brew])) && [ -r $HOMEBREW_PREFIX/opt/fzf/shell/key-bindings.zsh ] && source $HOMEBREW_PREFIX/opt/fzf/shell/key-bindings.zsh
+    # Enable fzf keybindings and fuzzy completion (cached, regenerated when fzf is updated)
+    _cache_eval fzf --zsh
 }
