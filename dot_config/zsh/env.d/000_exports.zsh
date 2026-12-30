@@ -15,22 +15,12 @@ export LC_ALL=en_US.UTF-8
 #    -z-2: Scroll by 2 lines at a time
 export LESS='-F -Q -M -R -X -i -g -s -x4 -z-2'
 
-# Use `less` as the default pager
-export PAGER=less
-
 # Use `bat` as the default pager for man pages
 if (($+commands[bat])); then
     export MANPAGER="sh -c 'col -bx | bat -l man -p'"
     export MANROFFOPT=-c
 else
     export MANPAGER=less
-fi
-
-# Ensure Homebrew-installed binaries for curl take precedence
-if [[ -n $HOMEBREW_PREFIX ]]; then
-    LIBCURL_CFLAGS="-I$HOMEBREW_PREFIX/opt/curl/include"
-    LIBCURL_LIBS="-L$HOMEBREW_PREFIX/opt/curl/lib"
-    export LIBCURL_CFLAGS LIBCURL_LIBS
 fi
 
 # Avoid issues with `gpg` as installed via Homebrew.
