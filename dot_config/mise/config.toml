@@ -10,7 +10,7 @@ activate_aggressive = true
 verbose = false
 
 [tools]
-dotnet = ['latest', '10', '9', '8', '6']
+dotnet = ['latest', '10', '9']
 go = 'latest'
 node = ['latest', 'lts']
 'npm:@tobilu/qmd' = 'latest'
