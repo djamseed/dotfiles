@@ -1,10 +1,6 @@
 # Ignore files larger than 10M
 --max-filesize=10M
 
-# Prevent ripgrep to print really long lines and show a preview
---max-columns=150
---max-columns-preview
-
 # Search hidden files / directories (e.g. dotfiles) by default
 --hidden
 

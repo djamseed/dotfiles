@@ -1,9 +1,6 @@
 # cURL configuration options
 # https://curl.se/docs/manpage.html
 
-# Output newline on stdout after a completed transfer
---write-out "\n"
-
 # Limit the time (in seconds) the connection is allowed to take
 --connect-timeout 60
 
@@ -15,9 +12,6 @@
 
 # Display progress as a simple progress bar
 --progress-bar
-
-# When following a redirect, automatically set the previous URL as referer.
---referer ";auto"
 
 # Display HTTP headers in bold
 --styled-output
