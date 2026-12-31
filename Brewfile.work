@@ -1,0 +1,10 @@
+brew 'awscli'
+brew 'awscli-local'
+brew 'lazydocker'
+brew 'okta-aws-cli'
+
+cask 'bruno'
+cask 'fork'
+cask 'tableplus'
+
+mas 'Numbers', id: 409203825

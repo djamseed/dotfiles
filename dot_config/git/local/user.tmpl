@@ -1,0 +1,7 @@
+[user]
+    email = {{ .email }}
+    name = {{ .name }}
+{{- if .github_user }}
+[github.com]
+    user = {{ .github_user }}
+{{- end }}

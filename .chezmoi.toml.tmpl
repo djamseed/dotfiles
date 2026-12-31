@@ -1,0 +1,13 @@
+{{- $profile := promptChoiceOnce . "profile" "Machine profile" (list "personal" "work") -}}
+{{- $name := promptStringOnce . "name" "Git name" -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
+{{- $githubUser := "" -}}
+{{- if eq $profile "work" -}}
+{{-   $githubUser = promptStringOnce . "github_user" "GitHub username" -}}
+{{- end -}}
+
+[data]
+    profile = {{ $profile | quote }}
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    github_user = {{ $githubUser | quote }}

@@ -1,0 +1,6 @@
+# Neovim config lives in its own repo; cloned as a real checkout so it can be
+# committed to and pushed from ~/.config/nvim.
+[".config/nvim"]
+    type = "git-repo"
+    url = "https://github.com/djamseed/nvim.git"
+    refreshPeriod = "168h"

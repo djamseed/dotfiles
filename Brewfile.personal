@@ -1,0 +1,12 @@
+brew 'ffmpeg'
+brew 'gnupg'
+brew 'lnav'
+brew 'yt-dlp'
+
+cask 'claude'
+cask 'iina'
+cask 'transmission'
+
+mas 'Craft', id: 1487937127
+mas 'iA Writer', id: 775737590
+mas 'Kindle', id: 302584613

@@ -1,0 +1,20 @@
+# cURL configuration options
+# https://curl.se/docs/manpage.html
+
+# Limit the time (in seconds) the connection is allowed to take
+--connect-timeout 60
+
+# Compress the response
+--compressed
+
+# Follow redirects
+--location
+
+# Display progress as a simple progress bar
+--progress-bar
+
+# Display HTTP headers in bold
+--styled-output
+
+# Show error messages
+--show-error
