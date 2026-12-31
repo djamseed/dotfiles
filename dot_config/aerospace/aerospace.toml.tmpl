@@ -177,8 +177,7 @@ alt-shift-l = ['join-with right', 'mode main']
 
 # Get Bundle ID of application using:
 # osascript -e 'id of app "AppName"'
-
-## Browsers
+## Workspace 1: browsers
 [[on-window-detected]]
 if.app-id = 'com.vivaldi.Vivaldi'
 run = 'move-node-to-workspace 1'
@@ -193,17 +192,12 @@ if.app-id = 'com.apple.Safari'
 run = 'move-node-to-workspace 1'
 {{- end }}
 
-## File manager
-[[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = ['layout floating', 'move-node-to-workspace {{ if eq .profile "work" }}3{{ else }}1{{ end }}']
-
-## Terminal
+## Workspace 2: terminal
 [[on-window-detected]]
 if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 2'
 
-## Note apps
+## Workspace 3: notes and file manager
 [[on-window-detected]]
 if.app-id = 'md.obsidian'
 run = 'move-node-to-workspace 3'
@@ -212,7 +206,11 @@ run = 'move-node-to-workspace 3'
 if.app-id = 'com.apple.Notes'
 run = 'move-node-to-workspace 3'
 
-## Chat apps
+[[on-window-detected]]
+if.app-id = 'com.apple.finder'
+run = ['layout floating', 'move-node-to-workspace 3']
+
+## Workspace 4: chat
 {{- if eq .profile "work" }}
 [[on-window-detected]]
 if.app-id = 'com.tinyspeck.slackmacgap'
@@ -227,7 +225,7 @@ if.app-id = 'com.hnc.Discord'
 run = 'move-node-to-workspace 4'
 {{- end }}
 
-# Music apps
+## Workspace 5: music
 [[on-window-detected]]
 if.app-id = 'com.apple.Music'
 run = 'move-node-to-workspace 5'
@@ -237,13 +235,13 @@ if.app-id = 'com.spotify.client'
 run = 'move-node-to-workspace 5'
 {{- if eq .profile "work" }}
 
-## Git client
+## Workspace 6: git client
 [[on-window-detected]]
 if.app-id = 'com.DanPristupov.Fork'
 run = ['layout floating', 'move-node-to-workspace 6']
 {{- end }}
 
-## Floaters
+## Floating, any workspace
 [[on-window-detected]]
 if.app-id = 'com.1password.1password'
 run = 'layout floating'
